@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="213" text="BMW DRIVE PRO">
+    <entryButton id="1" action="10">
+      <properties>
+        <property id="23" value="2" />
+      </properties>
+    </entryButton>
+    <events>
+      <focusEvent id="90" target="100" />
+    </events>
+    <actions>
+      <hmiAction id="10" target="100" />
+      <hmiAction id="11" target="101" />
+      <hmiAction id="12" target="102" />
+      <hmiAction id="13" target="103" />
+      <raAction id="20" />
+      <raAction id="21" />
+      <raAction id="22" />
+      <raAction id="23" />
+      <raAction id="24" />
+      <raAction id="25" />
+      <raAction id="26" />
+      <raAction id="27" />
+      <raAction id="30" />
+      <raAction id="31" />
+      <raAction id="32" />
+      <raAction id="33" />
+      <raAction id="34" />
+      <raAction id="40" />
+      <raAction id="41" />
+      <raAction id="42" />
+      <raAction id="43" />
+      <raAction id="44" />
+      <raAction id="45" />
+      <raAction id="46" />
+    </actions>
+    <models>
+      <raImageModel id="50" />
+      <raDataModel id="60" modelType="Richtext" />
+      <raDataModel id="61" modelType="Richtext" />
+      <raDataModel id="62" modelType="Richtext" />
+    </models>
+    <hmiStates>
+      <hmiState id="100" text="BMW DRIVE PRO">
+        <optionComponents>
+          <button id="300" action="20" text="Next Screen" />
+          <button id="301" action="11" text="Select Screen (1-7)" />
+          <button id="302" action="12" text="Theme &amp; Night Mode" />
+          <button id="303" action="13" text="Shift RPM &amp; Reset" />
+        </optionComponents>
+        <components>
+          <image id="200" model="50">
+            <properties>
+              <property id="20" value="25" />
+              <property id="21" value="8" />
+              <property id="9" value="1200" />
+              <property id="10" value="450" />
+              <property id="2" value="false" />
+              <property id="3" value="true" />
+            </properties>
+          </image>
+        </components>
+      </hmiState>
+
+      <hmiState id="101" parentId="100" text="Select Screen">
+        <components>
+          <label id="210" model="60" />
+          <button id="211" action="21" text="1. Engine (DongLi)" />
+          <button id="212" action="22" text="2. Track (SaiDao)" />
+          <button id="213" action="23" text="3. Drag Timer (TanShe)" />
+          <button id="214" action="24" text="4. Vehicle X1 (AiChe)" />
+          <button id="215" action="25" text="5. Carbon (TanXian)" />
+          <button id="216" action="26" text="6. Live Curves (QuXian)" />
+          <button id="217" action="27" text="7. Diag &amp; Style (ZhenDuan)" />
+        </components>
+      </hmiState>
+
+      <hmiState id="102" parentId="100" text="Theme &amp; Night Mode">
+        <components>
+          <label id="220" model="61" />
+          <button id="221" action="30" text="M Cyber Blue" />
+          <button id="222" action="31" text="M4 CSL Red" />
+          <button id="223" action="32" text="Alpina Emerald" />
+          <button id="224" action="33" text="BMW Classic Amber" />
+          <button id="225" action="34" text="Auto Night Amber (On/Off)" />
+        </components>
+      </hmiState>
+
+      <hmiState id="103" parentId="100" text="Shift RPM &amp; Reset">
+        <components>
+          <label id="230" model="62" />
+          <button id="231" action="40" text="Shift Light: 5500 RPM" />
+          <button id="232" action="41" text="Shift Light: 6000 RPM" />
+          <button id="233" action="42" text="Shift Light: 6500 RPM" />
+          <button id="234" action="43" text="Shift Light: 7000 RPM" />
+          <button id="235" action="44" text="Mode: Live CDS / Demo" />
+          <button id="236" action="45" text="Reset Trip Peaks" />
+          <button id="237" action="46" text="Reset Drag Best Records" />
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>
