@@ -1,0 +1,19 @@
+# Build outputs & local caches
+build/
+dist/
+*.o
+*.so
+*.tar
+*.tmp
+
+# Generated font / proprietary font derivatives (regenerate locally via tools/prep_assets.py)
+assets/dp_font.bin
+assets/x1_f49_hero.rgba
+assets/x1_f49_cutout_check.png
+assets/x1_f49_official.jpg
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
