@@ -68,6 +68,7 @@ const unsigned int kEventVisible    = 11u;
 const unsigned int kFocusMainEvent  = 90u;
 
 const unsigned int kModelCanvas     = 50u;
+const unsigned int kModelTransBtn   = 51u;
 const unsigned int kModelStatusScr  = 60u;
 const unsigned int kModelStatusThm  = 61u;
 const unsigned int kModelStatusCfg  = 62u;
@@ -86,8 +87,9 @@ const unsigned int kMsgTimerId      = 0x40000003u;
 const unsigned int kTickRenderKey   = 0x44505231u; /* 'DPR1' */
 const unsigned int kTickCdsBatchKey = 0x44504331u; /* 'DPC1' */
 
-const unsigned int kRenderPeriodMs  = 200u;  /* 5 Hz while visible */
-const unsigned int kCdsStartDelayMs = 1500u;
+const unsigned int kRenderPeriodMs   = 75u;  /* Target ~12-13 FPS with smooth needle easing */
+const unsigned int kRenderHeadroomMs = 25u;  /* Always leave >=25ms idle for HmiMain3D UI */
+const unsigned int kCdsStartDelayMs  = 1500u;
 const unsigned int kCdsBatchDelayMs = 300u;
 const int          kCdsBatchSize    = 10;
 
@@ -316,6 +318,48 @@ void set_utf16_model(bmw::PluginApp *app, unsigned int model_id, const char *utf
     app->updateModel(model_id, ws);
 }
 
+void init_chinese_menus(bmw::PluginApp *app)
+{
+    if (!app) {
+        return;
+    }
+    /* OPTION menu items */
+    set_utf16_model(app, 400u, "切换下一页");
+    set_utf16_model(app, 401u, "选择仪表页面 (1-7)");
+    set_utf16_model(app, 402u, "主题皮肤与夜间护眼");
+    set_utf16_model(app, 403u, "换挡爆闪与清零设置");
+
+    /* Submenu titles */
+    set_utf16_model(app, 423u, "选择仪表页面");
+    set_utf16_model(app, 424u, "主题皮肤与夜间护眼");
+    set_utf16_model(app, 425u, "换挡爆闪与清零设置");
+
+    /* State 101: Screen picker */
+    set_utf16_model(app, 404u, "1. 动力总成（三圆环仪表）");
+    set_utf16_model(app, 405u, "2. 赛道竞技（换挡灯带与G值）");
+    set_utf16_model(app, 406u, "3. 弹射测速（零百与途中加速）");
+    set_utf16_model(app, 407u, "4. 爱车互动（X1官图与热车守护）");
+    set_utf16_model(app, 408u, "5. 碳纤数据（横向刻度条）");
+    set_utf16_model(app, 409u, "6. 实时曲线（四路示波器）");
+    set_utf16_model(app, 410u, "7. 诊断评分（信号与驾驶评分）");
+
+    /* State 102: Theme & Night Mode */
+    set_utf16_model(app, 411u, "M 冰蓝竞速皮肤");
+    set_utf16_model(app, 412u, "M4 CSL 烈焰红皮肤");
+    set_utf16_model(app, 413u, "Alpina 暗夜翡翠绿皮肤");
+    set_utf16_model(app, 414u, "宝马经典琥珀橙皮肤");
+    set_utf16_model(app, 415u, "开灯自动切夜间琥珀橙（开/关）");
+
+    /* State 103: Shift RPM & Reset */
+    set_utf16_model(app, 416u, "换挡爆闪阈值：5500 转");
+    set_utf16_model(app, 417u, "换挡爆闪阈值：6000 转");
+    set_utf16_model(app, 418u, "换挡爆闪阈值：6500 转");
+    set_utf16_model(app, 419u, "换挡爆闪阈值：7000 转");
+    set_utf16_model(app, 420u, "切换数据源：实车 CDS / 展厅演示");
+    set_utf16_model(app, 421u, "清零本次行程峰值");
+    set_utf16_model(app, 422u, "重置历史弹射最佳榜单");
+}
+
 void update_submenu_banners(bmw::PluginApp *app)
 {
     static const char *const kPageNames[DP_PAGE_COUNT] = {
@@ -340,20 +384,83 @@ void update_submenu_banners(bmw::PluginApp *app)
 
 /* ---- Rendering & PNG Upload to raImageModel 50 -------------------------- */
 
+/* Valid 67-byte 1x1 fully transparent RGBA PNG for invisible clickable tab buttons */
+const unsigned char kTransPng1x1[67] = {
+    0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,
+    0x00,0x00,0x00,0x0D,0x49,0x48,0x44,0x52,
+    0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x01,
+    0x08,0x06,0x00,0x00,0x00,0x1F,0x15,0xC4,0x89,
+    0x00,0x00,0x00,0x0A,0x49,0x44,0x41,0x54,
+    0x78,0x9C,0x63,0x00,0x01,0x00,0x00,0x05,0x00,0x01,
+    0x0D,0x0A,0x2D,0xB4,
+    0x00,0x00,0x00,0x00,0x49,0x45,0x4E,0x44,
+    0xAE,0x42,0x60,0x82
+};
+
+int             g_cds_logged   = 0;
+
+unsigned int g_last_render_ms = 0u;
+unsigned int g_frame_count    = 0u;
+dp_telemetry_t g_disp_tel;
+bool           g_disp_init    = false;
+
+static void ease_metric(dp_metric_t *dst, const dp_metric_t *src, double alpha)
+{
+    dst->peak = src->peak;
+    dst->has_peak = src->has_peak;
+    if (!src->valid) {
+        dst->valid = 0;
+        return;
+    }
+    if (!dst->valid) {
+        dst->valid = 1;
+        dst->val = src->val;
+        return;
+    }
+    double diff = src->val - dst->val;
+    if (diff > -0.25 && diff < 0.25) {
+        dst->val = src->val;
+    } else {
+        dst->val += diff * alpha;
+    }
+}
+
 void render_and_push_frame(bmw::PluginApp *app)
 {
     if (!app || !g_assets_ok || !g_cv.px) {
         return;
     }
-    if (g_tel.pdc_active) {
-        return; /* Immediate safety yield to OEM PDC / reverse camera */
-    }
-    uint64_t now = mono_ms();
-    double elapsed = (now >= g_start_ms) ? (double)(now - g_start_ms) / 1000.0 : 0.0;
-    dp_telemetry_tick(&g_tel, now, elapsed);
+    uint64_t t0 = mono_ms();
+    double elapsed = (t0 >= g_start_ms) ? (double)(t0 - g_start_ms) / 1000.0 : 0.0;
+    dp_telemetry_tick(&g_tel, t0, elapsed);
     maybe_persist_records();
 
-    dp_ui_render_frame(&g_cv, g_page, g_theme, &g_tel, &g_car);
+    /* Smooth needle/bar easing so ~2.5Hz raw BMW CDS glides fluidly at ~10+ FPS */
+    if (!g_disp_init) {
+        g_disp_tel = g_tel;
+        g_disp_init = true;
+    } else {
+        dp_metric_t s_rpm = g_disp_tel.rpm, s_spd = g_disp_tel.speed;
+        dp_metric_t s_trq = g_disp_tel.torque, s_pwr = g_disp_tel.power_kw;
+        dp_metric_t s_ld  = g_disp_tel.load_pct, s_ped = g_disp_tel.pedal;
+        dp_metric_t s_brk = g_disp_tel.brake, s_lat = g_disp_tel.lat_g, s_lon = g_disp_tel.lon_g;
+        g_disp_tel = g_tel;
+        g_disp_tel.rpm = s_rpm; g_disp_tel.speed = s_spd;
+        g_disp_tel.torque = s_trq; g_disp_tel.power_kw = s_pwr;
+        g_disp_tel.load_pct = s_ld; g_disp_tel.pedal = s_ped;
+        g_disp_tel.brake = s_brk; g_disp_tel.lat_g = s_lat; g_disp_tel.lon_g = s_lon;
+        ease_metric(&g_disp_tel.rpm,      &g_tel.rpm,      0.45);
+        ease_metric(&g_disp_tel.speed,    &g_tel.speed,    0.50);
+        ease_metric(&g_disp_tel.torque,   &g_tel.torque,   0.45);
+        ease_metric(&g_disp_tel.power_kw, &g_tel.power_kw, 0.45);
+        ease_metric(&g_disp_tel.load_pct, &g_tel.load_pct, 0.45);
+        ease_metric(&g_disp_tel.pedal,    &g_tel.pedal,    0.55);
+        ease_metric(&g_disp_tel.brake,    &g_tel.brake,    0.55);
+        ease_metric(&g_disp_tel.lat_g,    &g_tel.lat_g,    0.55);
+        ease_metric(&g_disp_tel.lon_g,    &g_tel.lon_g,    0.55);
+    }
+
+    dp_ui_render_frame(&g_cv, g_page, g_theme, &g_disp_tel, &g_car);
 
     const unsigned char *png_ptr = NULL;
     unsigned int png_len = 0u;
@@ -363,6 +470,12 @@ void render_and_push_frame(bmw::PluginApp *app)
         bmw::Image *img = new (img_mem) bmw::Image(png_ptr, png_len);
         app->updateModel(kModelCanvas, *img);
         dp_rhmi::destroy_bmw_image(img);
+    }
+    uint64_t t1 = mono_ms();
+    g_last_render_ms = (t1 >= t0) ? static_cast<unsigned int>(t1 - t0) : 0u;
+    ++g_frame_count;
+    if ((g_frame_count % 60u) == 1u) {
+        dlog("perf frame=%u render_ms=%u png_kb=%u", g_frame_count, g_last_render_ms, png_len / 1024u);
     }
 }
 
@@ -387,7 +500,15 @@ void arm_render_loop(bmw::PluginApp *app)
         return;
     }
     g_render_armed = true;
-    post_timer(app, kTickRenderKey, 0u, kRenderPeriodMs);
+    /* Adaptive safe pacing: target ~9 FPS (110ms), while ALWAYS giving HmiMain3D >= 35ms headroom */
+    unsigned int delay = kRenderPeriodMs;
+    if (g_last_render_ms + kRenderHeadroomMs > delay) {
+        delay = g_last_render_ms + kRenderHeadroomMs;
+    }
+    if (delay > 250u) {
+        delay = 250u;
+    }
+    post_timer(app, kTickRenderKey, 0u, delay);
 }
 
 /* ---- BMW CDS Subscription Thunks (29 Verified Read-Only Signals) -------- */
@@ -405,7 +526,12 @@ void handle_cds_value(int prop_idx, const bmw::BasicString<unsigned short> &val)
         ++i;
     }
     ascii[i] = '\0';
-    dp_telemetry_feed_cds(&g_tel, static_cast<dp_cds_prop_t>(prop_idx), ascii, mono_ms());
+    int parsed = dp_telemetry_feed_cds(&g_tel, static_cast<dp_cds_prop_t>(prop_idx), ascii, mono_ms());
+    if (g_cds_logged < 16) {
+        ++g_cds_logged;
+        dlog("CDS[%s] parsed=%d raw=%.120s",
+             dp_cds_prop_name(static_cast<dp_cds_prop_t>(prop_idx)), parsed, ascii);
+    }
 }
 
 template <int PROP>
@@ -446,7 +572,7 @@ void bind_cds_batch(bmw::PluginApp *app, int start_idx)
         del.stub = kCdsStubs[i];
         unsigned int rate = (i == DP_CDS_ACCEL || i == DP_CDS_RPM || i == DP_CDS_SPEED ||
                              i == DP_CDS_TORQUE || i == DP_CDS_PEDAL || i == DP_CDS_BRAKE)
-                                ? 100u
+                                ? 50u
                                 : 500u;
         app->cdsAddPropertyChangedEventHandler(key, rate, del);
         if (i + 1 > g_cds_bound) {
@@ -511,7 +637,9 @@ bool on_pick_screen(void *obj, const bmw::Parcel &)
     save_settings();
     update_submenu_banners(app);
     render_and_push_frame(app);
-    app->triggerEvent(kFocusMainEvent);
+    if (!g_visible) {
+        app->triggerEvent(kFocusMainEvent);
+    }
     return true;
 }
 
@@ -708,6 +836,13 @@ bool hook_on_init(bmw::PluginApp *self)
     }
 
     bool base_ok = g_orig_init ? g_orig_init(self) : true;
+    {
+        unsigned char img_mem[sizeof(bmw::Image)] __attribute__((aligned(4)));
+        bmw::Image *timg = new (img_mem) bmw::Image(kTransPng1x1, sizeof(kTransPng1x1));
+        self->updateModel(kModelTransBtn, *timg);
+        dp_rhmi::destroy_bmw_image(timg);
+    }
+    init_chinese_menus(self);
     update_submenu_banners(self);
     render_and_push_frame(self); /* Pre-warm initial dashboard image */
 

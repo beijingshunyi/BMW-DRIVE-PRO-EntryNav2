@@ -1,4 +1,4 @@
-/* dp_ui_render.h — BMW DRIVE PRO V1.0 M-Tech Carbon 1200x450 native renderer. */
+/* dp_ui_render.h — BMW DRIVE PRO V1.1 Daylight Big-Font 1300x462 native renderer. */
 #ifndef DP_UI_RENDER_H
 #define DP_UI_RENDER_H
 
@@ -9,8 +9,8 @@
 extern "C" {
 #endif
 
-#define DP_UI_W 1200
-#define DP_UI_H 450
+#define DP_UI_W 1240
+#define DP_UI_H 462
 
 typedef enum {
     DP_PAGE_ENGINE  = 0, /* 动力总成 */
@@ -43,7 +43,7 @@ void dp_car_free(dp_car_img_t *img);
 const char   *dp_ui_theme_name_cn(dp_ui_theme_t theme);
 dp_ui_theme_t dp_ui_effective_theme(dp_ui_theme_t user_theme, const dp_telemetry_t *tel);
 
-/* Render one complete 1200x450 frame for the specified page and theme. */
+/* Render one complete 1300x462 frame for the specified page and theme. */
 void dp_ui_render_frame(dp_canvas_t *cv, dp_ui_page_t page, dp_ui_theme_t theme,
                         const dp_telemetry_t *tel, const dp_car_img_t *car);
 

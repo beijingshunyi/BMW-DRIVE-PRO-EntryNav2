@@ -423,8 +423,11 @@ int dp_telemetry_feed_cds(dp_telemetry_t *t, dp_cds_prop_t prop, const char *txt
         return json_str(txt, "menuTitle", t->menu_title, (int)sizeof(t->menu_title));
     }
     if (prop == DP_CDS_PDC) {
+        /* BMW CDS EntryNav2: PDCStatus == 2 is normal/off; only 1 indicates active PDC.
+         * Never freeze rendering on PDCStatus alone — HmiMain3D natively hides state 100
+         * (visible=0) whenever reverse camera or PDC overlay takes over the screen. */
         if (json_num(txt, "PDCStatus", &v)) {
-            t->pdc_active = (v > 0.5) ? 1 : 0;
+            t->pdc_active = (fabs(v - 1.0) < 0.1) ? 1 : 0;
             return 1;
         }
         return 0;
@@ -891,6 +894,7 @@ const char *dp_telemetry_style_title(const dp_telemetry_t *t)
     }
     if (t->style_valid) {
         double avg = (t->style_accel + t->style_brake + t->style_shift) / 3.0;
+        if (avg < 0.1) return "待行车评估";
         if (avg >= 8.5) return "黄金右脚";
         if (avg >= 7.0) return "丝滑巡航王";
         if (avg >= 5.0) return "运动节奏派";
