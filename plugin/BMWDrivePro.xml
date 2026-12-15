@@ -37,66 +37,151 @@
     </actions>
     <models>
       <raImageModel id="50" />
+      <raImageModel id="51" />
       <raDataModel id="60" modelType="Richtext" />
       <raDataModel id="61" modelType="Richtext" />
       <raDataModel id="62" modelType="Richtext" />
+      <!-- Native UTF-16 Chinese button & title models (400..425, globally unique IDs) -->
+      <raDataModel id="400" modelType="Richtext" />
+      <raDataModel id="401" modelType="Richtext" />
+      <raDataModel id="402" modelType="Richtext" />
+      <raDataModel id="403" modelType="Richtext" />
+      <raDataModel id="404" modelType="Richtext" />
+      <raDataModel id="405" modelType="Richtext" />
+      <raDataModel id="406" modelType="Richtext" />
+      <raDataModel id="407" modelType="Richtext" />
+      <raDataModel id="408" modelType="Richtext" />
+      <raDataModel id="409" modelType="Richtext" />
+      <raDataModel id="410" modelType="Richtext" />
+      <raDataModel id="411" modelType="Richtext" />
+      <raDataModel id="412" modelType="Richtext" />
+      <raDataModel id="413" modelType="Richtext" />
+      <raDataModel id="414" modelType="Richtext" />
+      <raDataModel id="415" modelType="Richtext" />
+      <raDataModel id="416" modelType="Richtext" />
+      <raDataModel id="417" modelType="Richtext" />
+      <raDataModel id="418" modelType="Richtext" />
+      <raDataModel id="419" modelType="Richtext" />
+      <raDataModel id="420" modelType="Richtext" />
+      <raDataModel id="421" modelType="Richtext" />
+      <raDataModel id="422" modelType="Richtext" />
+      <raDataModel id="423" modelType="Richtext" />
+      <raDataModel id="424" modelType="Richtext" />
+      <raDataModel id="425" modelType="Richtext" />
     </models>
     <hmiStates>
       <hmiState id="100" text="BMW DRIVE PRO">
         <optionComponents>
-          <button id="300" action="20" text="Next Screen" />
-          <button id="301" action="11" text="Select Screen (1-7)" />
-          <button id="302" action="12" text="Theme &amp; Night Mode" />
-          <button id="303" action="13" text="Shift RPM &amp; Reset" />
+          <button id="300" action="20" model="400" />
+          <button id="301" action="11" model="401" />
+          <button id="302" action="12" model="402" />
+          <button id="303" action="13" model="403" />
         </optionComponents>
         <components>
           <image id="200" model="50">
             <properties>
-              <property id="20" value="25" />
-              <property id="21" value="8" />
-              <property id="9" value="1200" />
-              <property id="10" value="450" />
+              <property id="20" value="0" />
+              <property id="21" value="0" />
+              <property id="9" value="1240" />
+              <property id="10" value="462" />
               <property id="2" value="false" />
               <property id="3" value="true" />
             </properties>
           </image>
+          <!-- 7 transparent iDrive knob/touch overlay buttons aligned 1:1 with the 7 top tabs -->
+          <button id="151" action="21" imageModel="51">
+            <properties>
+              <property id="20" value="8" />
+              <property id="21" value="4" />
+              <property id="9" value="158" />
+              <property id="10" value="44" />
+            </properties>
+          </button>
+          <button id="152" action="22" imageModel="51">
+            <properties>
+              <property id="20" value="172" />
+              <property id="21" value="4" />
+              <property id="9" value="158" />
+              <property id="10" value="44" />
+            </properties>
+          </button>
+          <button id="153" action="23" imageModel="51">
+            <properties>
+              <property id="20" value="336" />
+              <property id="21" value="4" />
+              <property id="9" value="158" />
+              <property id="10" value="44" />
+            </properties>
+          </button>
+          <button id="154" action="24" imageModel="51">
+            <properties>
+              <property id="20" value="500" />
+              <property id="21" value="4" />
+              <property id="9" value="158" />
+              <property id="10" value="44" />
+            </properties>
+          </button>
+          <button id="155" action="25" imageModel="51">
+            <properties>
+              <property id="20" value="664" />
+              <property id="21" value="4" />
+              <property id="9" value="158" />
+              <property id="10" value="44" />
+            </properties>
+          </button>
+          <button id="156" action="26" imageModel="51">
+            <properties>
+              <property id="20" value="828" />
+              <property id="21" value="4" />
+              <property id="9" value="158" />
+              <property id="10" value="44" />
+            </properties>
+          </button>
+          <button id="157" action="27" imageModel="51">
+            <properties>
+              <property id="20" value="992" />
+              <property id="21" value="4" />
+              <property id="9" value="158" />
+              <property id="10" value="44" />
+            </properties>
+          </button>
         </components>
       </hmiState>
 
-      <hmiState id="101" parentId="100" text="Select Screen">
+      <hmiState id="101" parentId="100" textModel="423">
         <components>
           <label id="210" model="60" />
-          <button id="211" action="21" text="1. Engine (DongLi)" />
-          <button id="212" action="22" text="2. Track (SaiDao)" />
-          <button id="213" action="23" text="3. Drag Timer (TanShe)" />
-          <button id="214" action="24" text="4. Vehicle X1 (AiChe)" />
-          <button id="215" action="25" text="5. Carbon (TanXian)" />
-          <button id="216" action="26" text="6. Live Curves (QuXian)" />
-          <button id="217" action="27" text="7. Diag &amp; Style (ZhenDuan)" />
+          <button id="211" action="21" model="404" />
+          <button id="212" action="22" model="405" />
+          <button id="213" action="23" model="406" />
+          <button id="214" action="24" model="407" />
+          <button id="215" action="25" model="408" />
+          <button id="216" action="26" model="409" />
+          <button id="217" action="27" model="410" />
         </components>
       </hmiState>
 
-      <hmiState id="102" parentId="100" text="Theme &amp; Night Mode">
+      <hmiState id="102" parentId="100" textModel="424">
         <components>
           <label id="220" model="61" />
-          <button id="221" action="30" text="M Cyber Blue" />
-          <button id="222" action="31" text="M4 CSL Red" />
-          <button id="223" action="32" text="Alpina Emerald" />
-          <button id="224" action="33" text="BMW Classic Amber" />
-          <button id="225" action="34" text="Auto Night Amber (On/Off)" />
+          <button id="221" action="30" model="411" />
+          <button id="222" action="31" model="412" />
+          <button id="223" action="32" model="413" />
+          <button id="224" action="33" model="414" />
+          <button id="225" action="34" model="415" />
         </components>
       </hmiState>
 
-      <hmiState id="103" parentId="100" text="Shift RPM &amp; Reset">
+      <hmiState id="103" parentId="100" textModel="425">
         <components>
           <label id="230" model="62" />
-          <button id="231" action="40" text="Shift Light: 5500 RPM" />
-          <button id="232" action="41" text="Shift Light: 6000 RPM" />
-          <button id="233" action="42" text="Shift Light: 6500 RPM" />
-          <button id="234" action="43" text="Shift Light: 7000 RPM" />
-          <button id="235" action="44" text="Mode: Live CDS / Demo" />
-          <button id="236" action="45" text="Reset Trip Peaks" />
-          <button id="237" action="46" text="Reset Drag Best Records" />
+          <button id="231" action="40" model="416" />
+          <button id="232" action="41" model="417" />
+          <button id="233" action="42" model="418" />
+          <button id="234" action="43" model="419" />
+          <button id="235" action="44" model="420" />
+          <button id="236" action="45" model="421" />
+          <button id="237" action="46" model="422" />
         </components>
       </hmiState>
     </hmiStates>
