@@ -32,8 +32,8 @@ FONT_CANDIDATES = [
     Path("/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc"),
 ]
 
-# Exact pixel sizes used across dp_ui_render.c
-FACE_SIZES = [10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 26, 28, 30, 34, 38, 40, 54, 62]
+# Exact pixel sizes used across dp_ui_render.c (V1.1 Daylight Big-Font Cockpit)
+FACE_SIZES = [13, 14, 15, 16, 18, 20, 21, 22, 24, 26, 28, 30, 34, 38, 42, 44, 54, 68, 74]
 
 # Superset of every Chinese character & symbol used across all 7 pages
 UI_CHARS = (
@@ -133,8 +133,8 @@ def prepare_car_asset():
     crop = img.crop((max(0, min_x - pad), max(0, min_y - pad),
                      min(w0, max_x + pad + 1), min(h0, max_y + pad + 1)))
 
-    # Larger hero scale since text above the car is removed
-    target_w = 486
+    # Larger hero scale for 1300x462 widescreen center stage (zero text above car)
+    target_w = 512
     target_h = max(1, round(crop.height * target_w / crop.width))
     final = crop.resize((target_w, target_h), Image.Resampling.LANCZOS)
     final.save(CAR_PREVIEW)
@@ -173,9 +173,9 @@ def generate_truetype_ndf2():
         line_h = ascent + descent
         faces.append((px_size, ascent, descent, line_h))
 
-        # Large hero sizes (>= 26px) only display numbers/ASCII/units; keeping CJK to <= 22px
-        # shrinks dp_font.bin from ~3 MB down to ~450 KB for instant loading on HU_ENTRYNAV2.
-        face_cps = sorted(set(range(0x20, 0x7F)) | {ord("°"), ord("·"), ord("—")}) if px_size >= 26 else cps
+        # Large hero sizes (>= 30px) only display numbers/ASCII/units; keeping CJK to <= 28px
+        # gives razor-sharp big Chinese labels while keeping dp_font.bin compact for HU_ENTRYNAV2.
+        face_cps = sorted(set(range(0x20, 0x7F)) | {ord("°"), ord("·"), ord("—")}) if px_size >= 30 else cps
         for cp in face_cps:
             ch = chr(cp)
             adv = max(1, int(round(font.getlength(ch))))
