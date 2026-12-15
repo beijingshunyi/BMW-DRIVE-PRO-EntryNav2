@@ -1,13 +1,14 @@
 <div align="center">
 
-# BMW DRIVE PRO (V1.0 Full Edition)
+# BMW DRIVE PRO (V1.1.3 Full Edition)
 
 **Native iDrive 6 (HU_ENTRYNAV2 / EntryEVO) Performance Cockpit & Telemetry Plugin**
 
-*ARMv7 Hard-Float · Linux 3.12 · Q2051B1R Build 51 · Pure Read-Only BMW CDS Telemetry*
+*ARMv7 Hard-Float · Linux 3.12 · Q2051B1R Build 51 · Pure Read-Only BMW CDS Telemetry · Real-Vehicle Verified*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Head%20Unit-HU__ENTRYNAV2%20(ID6)-00A8FF.svg)](#compatibility)
+[![Status](https://img.shields.io/badge/Real%20Car-Verified%20on%20X1%20F49-1CE38C.svg)](#real-vehicle-verification)
 [![Safety](https://img.shields.io/badge/Bus%20Access-Strict%20Read--Only%20CDS-1CE38C.svg)](#safety-architecture)
 
 </div>
@@ -16,11 +17,11 @@
 
 ## Overview
 
-**BMW DRIVE PRO** is an original native RHMI `PluginApp` designed for the **BMW HU_ENTRYNAV2 (EntryEVO / iDrive 6)** head unit (tested baseline: 2021 BMW X1 F49, firmware `Q2051B1R` Build 51).
+**BMW DRIVE PRO** is an original native RHMI `PluginApp` built and **real-vehicle verified** on a **2021 BMW X1 F49 (`HU_ENTRYNAV2` / EntryEVO / iDrive 6, firmware `Q2051B1R` Build 51)**.
 
-It mounts cleanly under **My Vehicle (`VehicleInformation`) → `BMW DRIVE PRO`**, renders a 1200×450 M-Tech Carbon UI natively in C99, and reads **29 read-only BMW CDS signals** with zero firewall edits, zero OEM binary modifications, and zero CAN/DME write messages.
+It mounts cleanly under **My Vehicle (`VehicleInformation`) → `BMW DRIVE PRO`**, renders a daylight-readable **`1240×462`** M-Tech Carbon UI natively in C99 (exact fit for EntryNav2's ~1250×470 RHMI viewport with zero edge clipping), supports **direct iDrive knob & touch tab switching across all 7 pages**, provides **full native Simplified Chinese `OPTION` menus**, and reads **29 read-only BMW CDS signals** with zero firewall edits, zero OEM binary modifications, and zero CAN/DME write messages.
 
-### UI Previews (Real 1200×450 Renderer Output)
+### UI Previews (Real `1240×462` Daylight Big-Font Renderer Output)
 
 | Engine Powertrain (`动力总成`) | Track Mode (`赛道竞技`) |
 | :---: | :---: |
@@ -44,12 +45,28 @@ It mounts cleanly under **My Vehicle (`VehicleInformation`) → `BMW DRIVE PRO`*
 
 ---
 
+## Real-Vehicle Verification (`V1.1.3`)
+
+Verified live on a 2021 BMW X1 F49 (`xse-j6-apn-entryevo`, Linux `3.12.25-FR21.0`, `Q2051B1R` Build 51):
+- Atomic install via `setup.sh install` passed all pre-flight checks (`libAppFramework.A.so` / `libCoreFramework.A.so` exact MD5 match, `ld-linux-armhf.so.3` `LD_BIND_NOW=yes` 100% resolved, `/` automatically remounted `ro`).
+- All **10 live CDS sensor groups** confirmed online in-vehicle (4,986+ live packets received: RPM, speed, gear, torque, oil/coolant/evaporator/exterior temps, 3-axis G-force, throttle/brake pedals, headlights/doors/sunroof/DSC, GPS altitude & compass heading, fuel/range/consumption/12V battery).
+- Native iDrive knob rotation & click switches all 7 top tabs seamlessly via transparent RHMI overlay buttons (`id 151..157`); full Simplified Chinese `OPTION` menus for themes, auto night amber, shift-light RPM threshold, live/demo toggle, and peak/drag reset.
+- Cached static backdrop + squared-radius arc culling + smooth needle easing for fluid real-car animation while preserving `>= 25 ms` UI headroom for `HmiMain3D`.
+
+### Changelog Highlights
+- **`V1.1.3`**: Added smooth needle/bar easing, squared-radius arc culling (~88% pixel early-reject), static backdrop cache, adaptive high-FPS pacing (`75 ms` target / `>= 25 ms` headroom), and `50 ms` high-freq CDS subscription rate.
+- **`V1.1.2`**: Converted all `OPTION` and submenu entries (`hmiState 101..103`) to native UTF-16 Simplified Chinese (`raDataModel 400..425`).
+- **`V1.1.1`**: Exact `1240×462` refit matching EntryNav2's 1250 px real viewport (zero right-edge clipping) + parked driving-style label polish.
+- **`V1.1.0`**: Fixed EntryNav2 `sensors.PDCStatus == 2` (standby/off) render freeze, added 7 direct iDrive knob/touch transparent tab buttons, upgraded to daylight-readable big-font layout.
+
+---
+
 ## Features
 
-1. **Engine Powertrain (`动力总成`)**: 3 anti-aliased glowing cyber dials (RPM, Speed + Gear, Torque + derived Power kW), self-learning Engine Load %, oil/coolant temps, throttle, average fuel, and 12V battery.
-2. **Track Mode (`赛道竞技`)**: 36-segment slanted M shift-light bar with configurable flash threshold (`5500 / 6000 / 6500 / 7000 RPM`), 16-point G-force comet trail radar with 4-way peak markers, and live dual Throttle + Brake pedal bars.
+1. **Engine Powertrain (`动力总成`)**: 3 big anti-aliased glowing cyber dials (RPM, Speed + Gear, Torque + derived Power kW), self-learning Engine Load %, oil/coolant temps, throttle, average fuel, and 12V battery.
+2. **Track Mode (`赛道竞技`)**: 36-segment slanted M shift-light bar with configurable flash threshold (`5500 / 6000 / 6500 / 7000 RPM`), 16-point G-force comet trail radar with peak markers, and live dual Throttle + Brake pedal bars.
 3. **Drag & Performance Timer (`弹射测速`)**: Auto-armed standing-start `0–60` / `0–100 km/h`, auto-triggered rolling `60–100` / `80–120 km/h`, `100–0 km/h` braking estimator, and persistent personal-best leaderboard saved across power cycles.
-4. **Interactive Vehicle & Warm-Up Guard (`爱车互动`)**: Real-time lighting/body indicators (headlights, turn signals, brake, doors, trunk, sunroof, parking brake, DSC), SUV GPS altitude & compass heading, and an 80 °C oil warm-up guard.
+4. **Interactive Vehicle & Warm-Up Guard (`爱车互动`)**: Real-time lighting/body status pills (headlights, turn signals, brake, doors, trunk, sunroof, parking brake, DSC), SUV GPS altitude & compass heading, and an 80 °C oil warm-up guard.
 5. **Carbon Scale (`碳纤数据`)**: Horizontal graduated M scale bars with redline markers.
 6. **Live Curves (`实时曲线`)**: 4-channel rolling oscilloscope (RPM, Speed, Torque, Oil Temp).
 7. **Diagnostics & Driving Style (`诊断评分`)**: Live CDS packet/signal monitor + OEM `driving.drivingStyle` rating (`accelerate / brake / shift`) with driver title.
@@ -63,7 +80,7 @@ It mounts cleanly under **My Vehicle (`VehicleInformation`) → `BMW DRIVE PRO`*
 
 - **Zero OEM Binary Edits**: Never modifies `HmiMain3D`, firewall rules, vehicle coding, or any factory file.
 - **Strict Read-Only Telemetry**: Subscribes only to read-only BMW CDS properties; sends zero CAN/UDS write traffic.
-- **OEM Safety Preemption**: Rendering pauses immediately when hidden, on `BACK`, or when PDC / reverse camera is active.
+- **OEM Safety Preemption**: Rendering pauses immediately when `HmiMain3D` hides state 100 (`visible=0`) on `BACK`, reverse camera, PDC, or incoming calls.
 - **Dual Anti-Bootloop Protection**:
   - Manual kill switch: `/var/local/data/BMWDrivePro/app.disable` (`setup.sh disable`, no `/` remount needed).
   - Automatic circuit breaker: 3 starts within 120 seconds automatically writes `app.disable` and skips loading.
@@ -86,7 +103,7 @@ It mounts cleanly under **My Vehicle (`VehicleInformation`) → `BMW DRIVE PRO`*
 Requires an ARMv7 hard-float cross-compiler (`arm-linux-gnueabihf-gcc/g++`), a `glibc 2.15` ARM sysroot, Python 3 + Pillow, `qemu-arm`, and your own vehicle's `libAppFramework.A.so` / `libCoreFramework.A.so` backup (OEM binaries are **not** included in this repository).
 
 ```bash
-# 1. Generate local font & render 1200x450 previews on host
+# 1. Generate local font & render 1240x462 previews on host
 bash tools/render_preview.sh
 
 # 2. Cross-compile libBMWDrivePro.so & stage installable .tar archive
@@ -102,23 +119,24 @@ bash tools/verify_arm.sh
 
 ```sh
 # 1. Upload archive & read-only probe to /tmp (writes nothing to /)
-scp dist/bmw-drive-pro-v1.0.0-armhf.tar root@169.254.1.0:/tmp/
+scp dist/bmw-drive-pro-v1.1.3-armhf.tar root@169.254.1.0:/tmp/
 scp tools/car_readonly_probe.sh root@169.254.1.0:/tmp/
 
 # 2. On head unit: read-only probe + pre-flight check (0 writes)
 sh /tmp/car_readonly_probe.sh
-tar -xf /tmp/bmw-drive-pro-v1.0.0-armhf.tar -C /tmp
-sh /tmp/bmw-drive-pro-v1.0.0-armhf/setup.sh check
+tar -xf /tmp/bmw-drive-pro-v1.1.3-armhf.tar -C /tmp
+sh /tmp/bmw-drive-pro-v1.1.3-armhf/setup.sh check
 
 # 3. Atomic install (only if every check prints ok)
-sh /tmp/bmw-drive-pro-v1.0.0-armhf/setup.sh install
+sh /tmp/bmw-drive-pro-v1.1.3-armhf/setup.sh install
 
-# 4. Restart iDrive (hold volume knob ~30s) -> My Vehicle -> BMW DRIVE PRO
+# 4. Restart head unit (sync && /sbin/reboot, or hold volume knob ~35s) -> My Vehicle -> BMW DRIVE PRO
 ```
 
 ### Maintenance & Removal
 ```sh
 sh /opt/hmi/data/ro/Plugins/BMWDrivePro/setup.sh status
+sh /opt/hmi/data/ro/Plugins/BMWDrivePro/setup.sh tidy
 sh /opt/hmi/data/ro/Plugins/BMWDrivePro/setup.sh disable
 sh /opt/hmi/data/ro/Plugins/BMWDrivePro/setup.sh uninstall --purge
 ```
